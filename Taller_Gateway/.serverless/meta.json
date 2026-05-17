@@ -1,0 +1,2026 @@
+{
+  "/Users/karencervantes/Documents/UAQ/Desarrollo de microservicios/Amazon_Lite/Taller_Gateway/serverless.yml": {
+    "versionFramework": "4.36.1",
+    "servicePath": "/Users/karencervantes/Documents/UAQ/Desarrollo de microservicios/Amazon_Lite/Taller_Gateway/serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "taller-gateway",
+      "frameworkVersion": "4",
+      "build": {
+        "esbuild": {
+          "bundle": true,
+          "minify": false,
+          "sourcemap": true,
+          "target": "node22"
+        }
+      },
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs22.x",
+        "stage": "develop",
+        "region": "us-east-1",
+        "environment": {
+          "STAGE": "develop",
+          "JWT_SECRET": "<REDACTED>",
+          "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173"
+        },
+        "apiGateway": {
+          "usagePlan": [
+            {
+              "freeTier": {
+                "quota": {
+                  "limit": 10000,
+                  "period": "MONTH"
+                },
+                "throttle": {
+                  "rateLimit": 10,
+                  "burstLimit": 20
+                }
+              }
+            }
+          ],
+          "apiKeys": "<REDACTED>"
+        },
+        "iamRoleStatements": [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "logs:CreateLogGroup",
+              "logs:CreateLogStream",
+              "logs:PutLogEvents"
+            ],
+            "Resource": "*"
+          }
+        ],
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "PingLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/taller-develop-Gateway-Ping"
+              }
+            },
+            "AuthorizerLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/taller-develop-Authorizer"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "taller-gateway",
+                          "develop",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Gateway-Ping:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Authorizer:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Gateway-Ping:*:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Authorizer:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogGroup",
+                            "logs:CreateLogStream",
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": "*"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "taller-gateway",
+                      "develop",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                }
+              }
+            },
+            "PingLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                  "S3Key": "serverless/taller-gateway/develop/1778969706504-2026-05-16T22:15:06.504Z/taller-gateway.zip"
+                },
+                "Handler": "src/handlers/ping.ping",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "taller-develop-Gateway-Ping",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "develop",
+                    "JWT_SECRET": "<REDACTED>",
+                    "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "PingLogGroup"
+              ]
+            },
+            "AuthorizerLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                  "S3Key": "serverless/taller-gateway/develop/1778969706504-2026-05-16T22:15:06.504Z/taller-gateway.zip"
+                },
+                "Handler": "src/handlers/authorizer.authorizer",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "taller-develop-Authorizer",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "develop",
+                    "JWT_SECRET": "<REDACTED>",
+                    "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "AuthorizerLogGroup"
+              ]
+            },
+            "PingLambdaVersion89oaDl4wiR42wRba13pzbshgjMSGOGzSYHxVuCgnqw": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "PingLambdaFunction"
+                },
+                "CodeSha256": "JFoHJfCe5P7ZdQ9MXuSbdIKeyKpH1Tao0eJ8fxgPtgE="
+              }
+            },
+            "AuthorizerLambdaVersionLecMSoDGtouZwK52HN6SfcWC3Y3WM43aL8g2YzmZhQ": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "AuthorizerLambdaFunction"
+                },
+                "CodeSha256": "JFoHJfCe5P7ZdQ9MXuSbdIKeyKpH1Tao0eJ8fxgPtgE="
+              }
+            },
+            "ApiGatewayRestApi": {
+              "Type": "AWS::ApiGateway::RestApi",
+              "Properties": {
+                "Name": "develop-taller-gateway",
+                "EndpointConfiguration": {
+                  "Types": [
+                    "EDGE"
+                  ]
+                },
+                "Policy": ""
+              }
+            },
+            "ApiGatewayResourcePing": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Fn::GetAtt": [
+                    "ApiGatewayRestApi",
+                    "RootResourceId"
+                  ]
+                },
+                "PathPart": "ping",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayMethodPingOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourcePing"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayMethodPingGet": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "GET",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourcePing"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "PingLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "PingLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayDeployment1778969702194": {
+              "Type": "AWS::ApiGateway::Deployment",
+              "Properties": {
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "StageName": "develop"
+              },
+              "DependsOn": [
+                "ApiGatewayMethodPingOptions",
+                "ApiGatewayMethodPingGet"
+              ]
+            },
+            "ApiGatewayApiKeyFreeTier1": "<REDACTED>",
+            "ApiGatewayUsagePlanFreeTier": {
+              "Type": "AWS::ApiGateway::UsagePlan",
+              "DependsOn": "ApiGatewayDeployment1778969702194",
+              "Properties": {
+                "ApiStages": [
+                  {
+                    "ApiId": {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "Stage": "develop"
+                  }
+                ],
+                "Description": "Usage plan \"freeTier\" for taller-gateway develop stage",
+                "UsagePlanName": "taller-gateway-freeTier-develop",
+                "Quota": {
+                  "Limit": 10000,
+                  "Period": "MONTH"
+                },
+                "Throttle": {
+                  "BurstLimit": 20,
+                  "RateLimit": 10
+                }
+              }
+            },
+            "ApiGatewayUsagePlanKeyFreeTier1": {
+              "Type": "AWS::ApiGateway::UsagePlanKey",
+              "Properties": {
+                "KeyId": {
+                  "Ref": "ApiGatewayApiKeyFreeTier1"
+                },
+                "KeyType": "API_KEY",
+                "UsagePlanId": {
+                  "Ref": "ApiGatewayUsagePlanFreeTier"
+                }
+              }
+            },
+            "PingLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "PingLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "MainAuthorizer": {
+              "Type": "AWS::ApiGateway::Authorizer",
+              "Properties": {
+                "Name": "taller-develop-jwt-authorizer",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "Type": "TOKEN",
+                "IdentitySource": "method.request.header.Authorization",
+                "AuthorizerUri": {
+                  "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AuthorizerLambdaFunction.Arn}/invocations"
+                },
+                "AuthorizerResultTtlInSeconds": 300
+              }
+            },
+            "AuthorizerInvokePermission": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "AuthorizerLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Sub": "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiGatewayRestApi}/authorizers/*"
+                }
+              }
+            },
+            "GatewayResponseUnauthorized": {
+              "Type": "AWS::ApiGateway::GatewayResponse",
+              "Properties": {
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ResponseType": "UNAUTHORIZED",
+                "StatusCode": "401",
+                "ResponseParameters": {
+                  "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                  "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+                }
+              }
+            },
+            "GatewayResponseAccessDenied": {
+              "Type": "AWS::ApiGateway::GatewayResponse",
+              "Properties": {
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ResponseType": "ACCESS_DENIED",
+                "StatusCode": "403",
+                "ResponseParameters": {
+                  "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                  "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+                }
+              }
+            },
+            "GatewayResponseDefault4xx": {
+              "Type": "AWS::ApiGateway::GatewayResponse",
+              "Properties": {
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ResponseType": "DEFAULT_4XX",
+                "ResponseParameters": {
+                  "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                  "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+                }
+              }
+            },
+            "GatewayResponseDefault5xx": {
+              "Type": "AWS::ApiGateway::GatewayResponse",
+              "Properties": {
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ResponseType": "DEFAULT_5XX",
+                "ResponseParameters": {
+                  "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                  "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+                }
+              }
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "Export": {
+                "Name": "sls-taller-gateway-develop-ServerlessDeploymentBucketName"
+              }
+            },
+            "PingLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "PingLambdaVersion89oaDl4wiR42wRba13pzbshgjMSGOGzSYHxVuCgnqw"
+              },
+              "Export": {
+                "Name": "sls-taller-gateway-develop-PingLambdaFunctionQualifiedArn"
+              }
+            },
+            "AuthorizerLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "AuthorizerLambdaVersionLecMSoDGtouZwK52HN6SfcWC3Y3WM43aL8g2YzmZhQ"
+              },
+              "Export": {
+                "Name": "sls-taller-gateway-develop-AuthorizerLambdaFunctionQualifiedArn"
+              }
+            },
+            "ServiceEndpoint": {
+              "Description": "URL of the service endpoint",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    },
+                    "/develop"
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-taller-gateway-develop-ServiceEndpoint"
+              }
+            },
+            "MainRestApiId": {
+              "Value": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "Export": {
+                "Name": "MainRestApiId"
+              }
+            },
+            "MainRestApiRootResourceId": {
+              "Value": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "Export": {
+                "Name": "MainRestApiRootResourceId"
+              }
+            },
+            "MainAuthorizerId": {
+              "Value": {
+                "Ref": "MainAuthorizer"
+              },
+              "Export": {
+                "Name": "MainAuthorizerId"
+              }
+            }
+          }
+        },
+        "vpc": {}
+      },
+      "functions": {
+        "ping": {
+          "handler": "src/handlers/ping.ping",
+          "name": "taller-develop-Gateway-Ping",
+          "events": [
+            {
+              "http": {
+                "method": "get",
+                "path": "ping",
+                "private": true,
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "GET"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Date",
+                    "X-Amz-Security-Token"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "PingLambdaVersion89oaDl4wiR42wRba13pzbshgjMSGOGzSYHxVuCgnqw"
+        },
+        "authorizer": {
+          "handler": "src/handlers/authorizer.authorizer",
+          "name": "taller-develop-Authorizer",
+          "events": [],
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "AuthorizerLambdaVersionLecMSoDGtouZwK52HN6SfcWC3Y3WM43aL8g2YzmZhQ"
+        }
+      },
+      "resources": {
+        "Resources": {
+          "MainAuthorizer": {
+            "Type": "AWS::ApiGateway::Authorizer",
+            "Properties": {
+              "Name": "taller-develop-jwt-authorizer",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "Type": "TOKEN",
+              "IdentitySource": "method.request.header.Authorization",
+              "AuthorizerUri": {
+                "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AuthorizerLambdaFunction.Arn}/invocations"
+              },
+              "AuthorizerResultTtlInSeconds": 300
+            }
+          },
+          "AuthorizerInvokePermission": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "AuthorizerLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Sub": "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiGatewayRestApi}/authorizers/*"
+              }
+            }
+          },
+          "GatewayResponseUnauthorized": {
+            "Type": "AWS::ApiGateway::GatewayResponse",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ResponseType": "UNAUTHORIZED",
+              "StatusCode": "401",
+              "ResponseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+              }
+            }
+          },
+          "GatewayResponseAccessDenied": {
+            "Type": "AWS::ApiGateway::GatewayResponse",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ResponseType": "ACCESS_DENIED",
+              "StatusCode": "403",
+              "ResponseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+              }
+            }
+          },
+          "GatewayResponseDefault4xx": {
+            "Type": "AWS::ApiGateway::GatewayResponse",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ResponseType": "DEFAULT_4XX",
+              "ResponseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+              }
+            }
+          },
+          "GatewayResponseDefault5xx": {
+            "Type": "AWS::ApiGateway::GatewayResponse",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ResponseType": "DEFAULT_5XX",
+              "ResponseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+              }
+            }
+          }
+        },
+        "Outputs": {
+          "MainRestApiId": {
+            "Value": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "Export": {
+              "Name": "MainRestApiId"
+            }
+          },
+          "MainRestApiRootResourceId": {
+            "Value": {
+              "Fn::GetAtt": [
+                "ApiGatewayRestApi",
+                "RootResourceId"
+              ]
+            },
+            "Export": {
+              "Name": "MainRestApiRootResourceId"
+            }
+          },
+          "MainAuthorizerId": {
+            "Value": {
+              "Ref": "MainAuthorizer"
+            },
+            "Export": {
+              "Name": "MainAuthorizerId"
+            }
+          }
+        }
+      }
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs22.x",
+      "stage": "develop",
+      "region": "us-east-1",
+      "environment": {
+        "STAGE": "develop",
+        "JWT_SECRET": "<REDACTED>",
+        "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173"
+      },
+      "apiGateway": {
+        "usagePlan": [
+          {
+            "freeTier": {
+              "quota": {
+                "limit": 10000,
+                "period": "MONTH"
+              },
+              "throttle": {
+                "rateLimit": 10,
+                "burstLimit": 20
+              }
+            }
+          }
+        ],
+        "apiKeys": "<REDACTED>"
+      },
+      "iamRoleStatements": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "Resource": "*"
+        }
+      ],
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "PingLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/taller-develop-Gateway-Ping"
+            }
+          },
+          "AuthorizerLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/taller-develop-Authorizer"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "taller-gateway",
+                        "develop",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Gateway-Ping:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Authorizer:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Gateway-Ping:*:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Authorizer:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogGroup",
+                          "logs:CreateLogStream",
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": "*"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "taller-gateway",
+                    "develop",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "PingLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                "S3Key": "serverless/taller-gateway/develop/1778969706504-2026-05-16T22:15:06.504Z/taller-gateway.zip"
+              },
+              "Handler": "src/handlers/ping.ping",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "taller-develop-Gateway-Ping",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "STAGE": "develop",
+                  "JWT_SECRET": "<REDACTED>",
+                  "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "PingLogGroup"
+            ]
+          },
+          "AuthorizerLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                "S3Key": "serverless/taller-gateway/develop/1778969706504-2026-05-16T22:15:06.504Z/taller-gateway.zip"
+              },
+              "Handler": "src/handlers/authorizer.authorizer",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "taller-develop-Authorizer",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "STAGE": "develop",
+                  "JWT_SECRET": "<REDACTED>",
+                  "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "AuthorizerLogGroup"
+            ]
+          },
+          "PingLambdaVersion89oaDl4wiR42wRba13pzbshgjMSGOGzSYHxVuCgnqw": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "PingLambdaFunction"
+              },
+              "CodeSha256": "JFoHJfCe5P7ZdQ9MXuSbdIKeyKpH1Tao0eJ8fxgPtgE="
+            }
+          },
+          "AuthorizerLambdaVersionLecMSoDGtouZwK52HN6SfcWC3Y3WM43aL8g2YzmZhQ": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "AuthorizerLambdaFunction"
+              },
+              "CodeSha256": "JFoHJfCe5P7ZdQ9MXuSbdIKeyKpH1Tao0eJ8fxgPtgE="
+            }
+          },
+          "ApiGatewayRestApi": {
+            "Type": "AWS::ApiGateway::RestApi",
+            "Properties": {
+              "Name": "develop-taller-gateway",
+              "EndpointConfiguration": {
+                "Types": [
+                  "EDGE"
+                ]
+              },
+              "Policy": ""
+            }
+          },
+          "ApiGatewayResourcePing": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "PathPart": "ping",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodPingOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourcePing"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodPingGet": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "GET",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourcePing"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "PingLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "PingLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayDeployment1778969702194": {
+            "Type": "AWS::ApiGateway::Deployment",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "StageName": "develop"
+            },
+            "DependsOn": [
+              "ApiGatewayMethodPingOptions",
+              "ApiGatewayMethodPingGet"
+            ]
+          },
+          "ApiGatewayApiKeyFreeTier1": "<REDACTED>",
+          "ApiGatewayUsagePlanFreeTier": {
+            "Type": "AWS::ApiGateway::UsagePlan",
+            "DependsOn": "ApiGatewayDeployment1778969702194",
+            "Properties": {
+              "ApiStages": [
+                {
+                  "ApiId": {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "Stage": "develop"
+                }
+              ],
+              "Description": "Usage plan \"freeTier\" for taller-gateway develop stage",
+              "UsagePlanName": "taller-gateway-freeTier-develop",
+              "Quota": {
+                "Limit": 10000,
+                "Period": "MONTH"
+              },
+              "Throttle": {
+                "BurstLimit": 20,
+                "RateLimit": 10
+              }
+            }
+          },
+          "ApiGatewayUsagePlanKeyFreeTier1": {
+            "Type": "AWS::ApiGateway::UsagePlanKey",
+            "Properties": {
+              "KeyId": {
+                "Ref": "ApiGatewayApiKeyFreeTier1"
+              },
+              "KeyType": "API_KEY",
+              "UsagePlanId": {
+                "Ref": "ApiGatewayUsagePlanFreeTier"
+              }
+            }
+          },
+          "PingLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "PingLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "MainAuthorizer": {
+            "Type": "AWS::ApiGateway::Authorizer",
+            "Properties": {
+              "Name": "taller-develop-jwt-authorizer",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "Type": "TOKEN",
+              "IdentitySource": "method.request.header.Authorization",
+              "AuthorizerUri": {
+                "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AuthorizerLambdaFunction.Arn}/invocations"
+              },
+              "AuthorizerResultTtlInSeconds": 300
+            }
+          },
+          "AuthorizerInvokePermission": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "AuthorizerLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Sub": "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiGatewayRestApi}/authorizers/*"
+              }
+            }
+          },
+          "GatewayResponseUnauthorized": {
+            "Type": "AWS::ApiGateway::GatewayResponse",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ResponseType": "UNAUTHORIZED",
+              "StatusCode": "401",
+              "ResponseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+              }
+            }
+          },
+          "GatewayResponseAccessDenied": {
+            "Type": "AWS::ApiGateway::GatewayResponse",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ResponseType": "ACCESS_DENIED",
+              "StatusCode": "403",
+              "ResponseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+              }
+            }
+          },
+          "GatewayResponseDefault4xx": {
+            "Type": "AWS::ApiGateway::GatewayResponse",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ResponseType": "DEFAULT_4XX",
+              "ResponseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+              }
+            }
+          },
+          "GatewayResponseDefault5xx": {
+            "Type": "AWS::ApiGateway::GatewayResponse",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ResponseType": "DEFAULT_5XX",
+              "ResponseParameters": {
+                "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+                "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+              }
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+            "Export": {
+              "Name": "sls-taller-gateway-develop-ServerlessDeploymentBucketName"
+            }
+          },
+          "PingLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "PingLambdaVersion89oaDl4wiR42wRba13pzbshgjMSGOGzSYHxVuCgnqw"
+            },
+            "Export": {
+              "Name": "sls-taller-gateway-develop-PingLambdaFunctionQualifiedArn"
+            }
+          },
+          "AuthorizerLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "AuthorizerLambdaVersionLecMSoDGtouZwK52HN6SfcWC3Y3WM43aL8g2YzmZhQ"
+            },
+            "Export": {
+              "Name": "sls-taller-gateway-develop-AuthorizerLambdaFunctionQualifiedArn"
+            }
+          },
+          "ServiceEndpoint": {
+            "Description": "URL of the service endpoint",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  },
+                  "/develop"
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-taller-gateway-develop-ServiceEndpoint"
+            }
+          },
+          "MainRestApiId": {
+            "Value": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "Export": {
+              "Name": "MainRestApiId"
+            }
+          },
+          "MainRestApiRootResourceId": {
+            "Value": {
+              "Fn::GetAtt": [
+                "ApiGatewayRestApi",
+                "RootResourceId"
+              ]
+            },
+            "Export": {
+              "Name": "MainRestApiRootResourceId"
+            }
+          },
+          "MainAuthorizerId": {
+            "Value": {
+              "Ref": "MainAuthorizer"
+            },
+            "Export": {
+              "Name": "MainAuthorizerId"
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "serviceRawFile": "service: taller-gateway\nframeworkVersion: \"4\"\n\nbuild:\n  esbuild:\n    bundle: true\n    minify: false\n    sourcemap: true\n    target: node22\n\nprovider:\n  name: aws\n  runtime: nodejs22.x\n  stage: ${opt:stage, 'local'}\n  region: us-east-1\n  environment:\n    STAGE: ${self:provider.stage}\n    JWT_SECRET: ${ssm:/taller/${self:provider.stage}/jwt-secret, 'local-dev-secret'}\n    CORS_ORIGINS: ${file(./config/config-${self:provider.stage}.json):CORS_ORIGINS}\n  apiGateway:\n    usagePlan:\n      - freeTier:\n          quota:\n            limit: 10000\n            period: MONTH\n          throttle:\n            rateLimit: 10\n            burstLimit: 20\n    apiKeys:\n      - freeTier:\n          - ${self:provider.stage}-AmazonLite-DefaultKey\n  iamRoleStatements:\n    - Effect: Allow\n      Action:\n        - logs:CreateLogGroup\n        - logs:CreateLogStream\n        - logs:PutLogEvents\n      Resource: \"*\"\n\nfunctions:\n  ping:\n    handler: src/handlers/ping.ping\n    name: taller-${self:provider.stage}-Gateway-Ping\n    events:\n      - http:\n          method: get\n          path: /ping\n          private: true\n          cors:\n            origin: '*'\n            headers:\n              - Content-Type\n              - Authorization\n              - X-Api-Key\n              - X-Amz-Date\n              - X-Amz-Security-Token\n\n  authorizer:\n    handler: src/handlers/authorizer.authorizer\n    name: taller-${self:provider.stage}-Authorizer\n\nresources:\n  Resources:\n    MainAuthorizer:\n      Type: AWS::ApiGateway::Authorizer\n      Properties:\n        Name: taller-${self:provider.stage}-jwt-authorizer\n        RestApiId: { Ref: ApiGatewayRestApi }\n        Type: TOKEN\n        IdentitySource: method.request.header.Authorization\n        AuthorizerUri:\n          Fn::Sub: >-\n            arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AuthorizerLambdaFunction.Arn}/invocations\n        AuthorizerResultTtlInSeconds: 300\n\n    AuthorizerInvokePermission:\n      Type: AWS::Lambda::Permission\n      Properties:\n        FunctionName: { Fn::GetAtt: [AuthorizerLambdaFunction, Arn] }\n        Action: lambda:InvokeFunction\n        Principal: apigateway.amazonaws.com\n        SourceArn:\n          Fn::Sub: arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiGatewayRestApi}/authorizers/*\n\n    GatewayResponseUnauthorized:\n      Type: AWS::ApiGateway::GatewayResponse\n      Properties:\n        RestApiId: { Ref: ApiGatewayRestApi }\n        ResponseType: UNAUTHORIZED\n        StatusCode: \"401\"\n        ResponseParameters:\n          gatewayresponse.header.Access-Control-Allow-Origin: \"'*'\"\n          gatewayresponse.header.Access-Control-Allow-Headers: \"'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'\"\n\n    GatewayResponseAccessDenied:\n      Type: AWS::ApiGateway::GatewayResponse\n      Properties:\n        RestApiId: { Ref: ApiGatewayRestApi }\n        ResponseType: ACCESS_DENIED\n        StatusCode: \"403\"\n        ResponseParameters:\n          gatewayresponse.header.Access-Control-Allow-Origin: \"'*'\"\n          gatewayresponse.header.Access-Control-Allow-Headers: \"'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'\"\n\n    GatewayResponseDefault4xx:\n      Type: AWS::ApiGateway::GatewayResponse\n      Properties:\n        RestApiId: { Ref: ApiGatewayRestApi }\n        ResponseType: DEFAULT_4XX\n        ResponseParameters:\n          gatewayresponse.header.Access-Control-Allow-Origin: \"'*'\"\n          gatewayresponse.header.Access-Control-Allow-Headers: \"'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'\"\n\n    GatewayResponseDefault5xx:\n      Type: AWS::ApiGateway::GatewayResponse\n      Properties:\n        RestApiId: { Ref: ApiGatewayRestApi }\n        ResponseType: DEFAULT_5XX\n        ResponseParameters:\n          gatewayresponse.header.Access-Control-Allow-Origin: \"'*'\"\n          gatewayresponse.header.Access-Control-Allow-Headers: \"'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'\"\n\n  Outputs:\n    MainRestApiId:\n      Value: { Ref: ApiGatewayRestApi }\n      Export: { Name: MainRestApiId }\n    MainRestApiRootResourceId:\n      Value:\n        Fn::GetAtt: [ApiGatewayRestApi, RootResourceId]\n      Export: { Name: MainRestApiRootResourceId }\n    MainAuthorizerId:\n      Value: { Ref: MainAuthorizer }\n      Export: { Name: MainAuthorizerId }",
+    "command": [
+      "deploy"
+    ],
+    "options": {
+      "stage": "develop",
+      "aws-profile": "serverless_user_personal"
+    },
+    "orgId": "a74ebc38-4a37-48fd-89e3-0aedda0aa972",
+    "orgName": "karencervantes",
+    "userId": "hql5ZS4lGvRrLwmgyK",
+    "userName": "karencervantes",
+    "serviceProviderAwsAccountId": "912532823504",
+    "serviceProviderAwsCfStackName": "taller-gateway-develop",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:us-east-1:912532823504:stack/taller-gateway-develop/d7060b20-412c-11f1-8133-0e435545412d",
+    "serviceProviderAwsCfStackCreated": "2026-04-26T05:00:26.874Z",
+    "serviceProviderAwsCfStackUpdated": "2026-05-16T19:30:27.384Z",
+    "serviceProviderAwsCfStackStatus": "UPDATE_COMPLETE",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "MainRestApiRootResourceId",
+        "OutputValue": "ito75rdc9a",
+        "ExportName": "MainRestApiRootResourceId"
+      },
+      {
+        "OutputKey": "AuthorizerLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:912532823504:function:taller-develop-Authorizer:10",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-taller-gateway-develop-AuthorizerLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "PingLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:912532823504:function:taller-develop-Gateway-Ping:10",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-taller-gateway-develop-PingLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "MainAuthorizerId",
+        "OutputValue": "xvd2be",
+        "ExportName": "MainAuthorizerId"
+      },
+      {
+        "OutputKey": "MainRestApiId",
+        "OutputValue": "i0bogu0de6",
+        "ExportName": "MainRestApiId"
+      },
+      {
+        "OutputKey": "ServiceEndpoint",
+        "OutputValue": "https://i0bogu0de6.execute-api.us-east-1.amazonaws.com/develop",
+        "Description": "URL of the service endpoint",
+        "ExportName": "sls-taller-gateway-develop-ServiceEndpoint"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+        "ExportName": "sls-taller-gateway-develop-ServerlessDeploymentBucketName"
+      }
+    ],
+    "compiledCloudFormationTemplate": {
+      "AWSTemplateFormatVersion": "2010-09-09",
+      "Description": "The AWS CloudFormation template for this Serverless application",
+      "Resources": {
+        "PingLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/taller-develop-Gateway-Ping"
+          }
+        },
+        "AuthorizerLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/taller-develop-Authorizer"
+          }
+        },
+        "IamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "taller-gateway",
+                      "develop",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:TagResource"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Gateway-Ping:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Authorizer:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Gateway-Ping:*:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Authorizer:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogGroup",
+                        "logs:CreateLogStream",
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": "*"
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "taller-gateway",
+                  "develop",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            }
+          }
+        },
+        "PingLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "S3Key": "serverless/taller-gateway/develop/1778969706504-2026-05-16T22:15:06.504Z/taller-gateway.zip"
+            },
+            "Handler": "src/handlers/ping.ping",
+            "Runtime": "nodejs22.x",
+            "FunctionName": "taller-develop-Gateway-Ping",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "STAGE": "develop",
+                "JWT_SECRET": "<REDACTED>",
+                "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "PingLogGroup"
+          ]
+        },
+        "AuthorizerLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "S3Key": "serverless/taller-gateway/develop/1778969706504-2026-05-16T22:15:06.504Z/taller-gateway.zip"
+            },
+            "Handler": "src/handlers/authorizer.authorizer",
+            "Runtime": "nodejs22.x",
+            "FunctionName": "taller-develop-Authorizer",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "STAGE": "develop",
+                "JWT_SECRET": "<REDACTED>",
+                "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "AuthorizerLogGroup"
+          ]
+        },
+        "PingLambdaVersion89oaDl4wiR42wRba13pzbshgjMSGOGzSYHxVuCgnqw": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "PingLambdaFunction"
+            },
+            "CodeSha256": "JFoHJfCe5P7ZdQ9MXuSbdIKeyKpH1Tao0eJ8fxgPtgE="
+          }
+        },
+        "AuthorizerLambdaVersionLecMSoDGtouZwK52HN6SfcWC3Y3WM43aL8g2YzmZhQ": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "AuthorizerLambdaFunction"
+            },
+            "CodeSha256": "JFoHJfCe5P7ZdQ9MXuSbdIKeyKpH1Tao0eJ8fxgPtgE="
+          }
+        },
+        "ApiGatewayRestApi": {
+          "Type": "AWS::ApiGateway::RestApi",
+          "Properties": {
+            "Name": "develop-taller-gateway",
+            "EndpointConfiguration": {
+              "Types": [
+                "EDGE"
+              ]
+            },
+            "Policy": ""
+          }
+        },
+        "ApiGatewayResourcePing": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Fn::GetAtt": [
+                "ApiGatewayRestApi",
+                "RootResourceId"
+              ]
+            },
+            "PathPart": "ping",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayMethodPingOptions": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "AuthorizationType": "NONE",
+            "HttpMethod": "OPTIONS",
+            "MethodResponses": [
+              {
+                "StatusCode": "200",
+                "ResponseParameters": {
+                  "method.response.header.Access-Control-Allow-Origin": true,
+                  "method.response.header.Access-Control-Allow-Headers": true,
+                  "method.response.header.Access-Control-Allow-Methods": true
+                },
+                "ResponseModels": {}
+              }
+            ],
+            "RequestParameters": {},
+            "Integration": {
+              "Type": "MOCK",
+              "RequestTemplates": {
+                "application/json": "{statusCode:200}"
+              },
+              "ContentHandling": "CONVERT_TO_TEXT",
+              "IntegrationResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": "'*'",
+                    "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                    "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                  },
+                  "ResponseTemplates": {
+                    "application/json": ""
+                  }
+                }
+              ]
+            },
+            "ResourceId": {
+              "Ref": "ApiGatewayResourcePing"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            }
+          }
+        },
+        "ApiGatewayMethodPingGet": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "GET",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourcePing"
+            },
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "NONE",
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "PingLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "PingLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayDeployment1778969702194": {
+          "Type": "AWS::ApiGateway::Deployment",
+          "Properties": {
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "StageName": "develop"
+          },
+          "DependsOn": [
+            "ApiGatewayMethodPingOptions",
+            "ApiGatewayMethodPingGet"
+          ]
+        },
+        "ApiGatewayApiKeyFreeTier1": "<REDACTED>",
+        "ApiGatewayUsagePlanFreeTier": {
+          "Type": "AWS::ApiGateway::UsagePlan",
+          "DependsOn": "ApiGatewayDeployment1778969702194",
+          "Properties": {
+            "ApiStages": [
+              {
+                "ApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "Stage": "develop"
+              }
+            ],
+            "Description": "Usage plan \"freeTier\" for taller-gateway develop stage",
+            "UsagePlanName": "taller-gateway-freeTier-develop",
+            "Quota": {
+              "Limit": 10000,
+              "Period": "MONTH"
+            },
+            "Throttle": {
+              "BurstLimit": 20,
+              "RateLimit": 10
+            }
+          }
+        },
+        "ApiGatewayUsagePlanKeyFreeTier1": {
+          "Type": "AWS::ApiGateway::UsagePlanKey",
+          "Properties": {
+            "KeyId": {
+              "Ref": "ApiGatewayApiKeyFreeTier1"
+            },
+            "KeyType": "API_KEY",
+            "UsagePlanId": {
+              "Ref": "ApiGatewayUsagePlanFreeTier"
+            }
+          }
+        },
+        "PingLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "PingLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "MainAuthorizer": {
+          "Type": "AWS::ApiGateway::Authorizer",
+          "Properties": {
+            "Name": "taller-develop-jwt-authorizer",
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "Type": "TOKEN",
+            "IdentitySource": "method.request.header.Authorization",
+            "AuthorizerUri": {
+              "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${AuthorizerLambdaFunction.Arn}/invocations"
+            },
+            "AuthorizerResultTtlInSeconds": 300
+          }
+        },
+        "AuthorizerInvokePermission": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "AuthorizerLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Sub": "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ApiGatewayRestApi}/authorizers/*"
+            }
+          }
+        },
+        "GatewayResponseUnauthorized": {
+          "Type": "AWS::ApiGateway::GatewayResponse",
+          "Properties": {
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ResponseType": "UNAUTHORIZED",
+            "StatusCode": "401",
+            "ResponseParameters": {
+              "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+              "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+            }
+          }
+        },
+        "GatewayResponseAccessDenied": {
+          "Type": "AWS::ApiGateway::GatewayResponse",
+          "Properties": {
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ResponseType": "ACCESS_DENIED",
+            "StatusCode": "403",
+            "ResponseParameters": {
+              "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+              "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+            }
+          }
+        },
+        "GatewayResponseDefault4xx": {
+          "Type": "AWS::ApiGateway::GatewayResponse",
+          "Properties": {
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ResponseType": "DEFAULT_4XX",
+            "ResponseParameters": {
+              "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+              "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+            }
+          }
+        },
+        "GatewayResponseDefault5xx": {
+          "Type": "AWS::ApiGateway::GatewayResponse",
+          "Properties": {
+            "RestApiId": {
+              "Ref": "ApiGatewayRestApi"
+            },
+            "ResponseType": "DEFAULT_5XX",
+            "ResponseParameters": {
+              "gatewayresponse.header.Access-Control-Allow-Origin": "'*'",
+              "gatewayresponse.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'"
+            }
+          }
+        }
+      },
+      "Outputs": {
+        "ServerlessDeploymentBucketName": {
+          "Value": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+          "Export": {
+            "Name": "sls-taller-gateway-develop-ServerlessDeploymentBucketName"
+          }
+        },
+        "PingLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "PingLambdaVersion89oaDl4wiR42wRba13pzbshgjMSGOGzSYHxVuCgnqw"
+          },
+          "Export": {
+            "Name": "sls-taller-gateway-develop-PingLambdaFunctionQualifiedArn"
+          }
+        },
+        "AuthorizerLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "AuthorizerLambdaVersionLecMSoDGtouZwK52HN6SfcWC3Y3WM43aL8g2YzmZhQ"
+          },
+          "Export": {
+            "Name": "sls-taller-gateway-develop-AuthorizerLambdaFunctionQualifiedArn"
+          }
+        },
+        "ServiceEndpoint": {
+          "Description": "URL of the service endpoint",
+          "Value": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                ".execute-api.",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ".",
+                {
+                  "Ref": "AWS::URLSuffix"
+                },
+                "/develop"
+              ]
+            ]
+          },
+          "Export": {
+            "Name": "sls-taller-gateway-develop-ServiceEndpoint"
+          }
+        },
+        "MainRestApiId": {
+          "Value": {
+            "Ref": "ApiGatewayRestApi"
+          },
+          "Export": {
+            "Name": "MainRestApiId"
+          }
+        },
+        "MainRestApiRootResourceId": {
+          "Value": {
+            "Fn::GetAtt": [
+              "ApiGatewayRestApi",
+              "RootResourceId"
+            ]
+          },
+          "Export": {
+            "Name": "MainRestApiRootResourceId"
+          }
+        },
+        "MainAuthorizerId": {
+          "Value": {
+            "Ref": "MainAuthorizer"
+          },
+          "Export": {
+            "Name": "MainAuthorizerId"
+          }
+        }
+      }
+    }
+  }
+}

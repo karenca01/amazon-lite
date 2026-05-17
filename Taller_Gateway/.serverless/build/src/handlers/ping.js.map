@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../../src/handlers/ping.ts"],
+  "sourcesContent": ["import { APIGatewayProxyEvent, APIGatewayProxyResult } from \"aws-lambda\";\n\nexport async function ping(event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> {\n    console.log(\"Evento desde apigateway: \", event);\n    console.log(\"Hola desde la lambda ping!\");\n    console.log(\"Actualizar gateway\");\n\n    return {\n        statusCode: 200,\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({\n            success: true,\n            message: \"Hola desde la Lambda PING!\"\n        }),\n    };\n}"],
+  "mappings": ";;;;;;;;;;;;;;;;;;;;AAAA;AAAA;AAAA;AAAA;AAAA;AAEA,eAAsB,KAAK,OAA6D;AACpF,UAAQ,IAAI,6BAA6B,KAAK;AAC9C,UAAQ,IAAI,4BAA4B;AACxC,UAAQ,IAAI,oBAAoB;AAEhC,SAAO;AAAA,IACH,YAAY;AAAA,IACZ,SAAS,EAAE,gBAAgB,mBAAmB;AAAA,IAC9C,MAAM,KAAK,UAAU;AAAA,MACjB,SAAS;AAAA,MACT,SAAS;AAAA,IACb,CAAC;AAAA,EACL;AACJ;",
+  "names": []
+}

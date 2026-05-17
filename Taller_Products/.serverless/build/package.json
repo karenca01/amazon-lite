@@ -1,0 +1,21 @@
+{
+  "name": "products",
+  "version": "1.0.0",
+  "description": "Modulo para el taller de AWS con Serverless hecho para manejar las peticiones de los productos",
+  "keywords": [
+    "AWS",
+    "Node.js",
+    "Serverless"
+  ],
+  "license": "ISC",
+  "author": "Karen Cervantes",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "build": "serverless package --stage local",
+    "deploy": "serverless deploy --stage local --aws-profile localstack",
+    "deploy:dev": "serverless deploy --stage develop --aws-profile serverless_user_personal",
+    "remove:dev": "serverless remove --stage develop --aws-profile serverless_user_personal"
+  },
+  "dependencies": {}
+}

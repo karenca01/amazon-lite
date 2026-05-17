@@ -1,0 +1,4343 @@
+{
+  "/Users/karencervantes/Documents/UAQ/Desarrollo de microservicios/Amazon_Lite/Taller_Orders/serverless.yml": {
+    "versionFramework": "4.36.1",
+    "servicePath": "/Users/karencervantes/Documents/UAQ/Desarrollo de microservicios/Amazon_Lite/Taller_Orders/serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "taller-orders",
+      "frameworkVersion": "4",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs22.x",
+        "stage": "develop",
+        "region": "us-east-1",
+        "environment": {
+          "STAGE": "develop",
+          "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+          "ORDERS_TABLE": {
+            "Ref": "OrdersTable"
+          }
+        },
+        "apiGateway": {
+          "restApiId": {
+            "Fn::ImportValue": "MainRestApiId"
+          },
+          "restApiRootResourceId": {
+            "Fn::ImportValue": "MainRestApiRootResourceId"
+          }
+        },
+        "iamRoleStatements": [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "logs:CreateLogGroup",
+              "logs:CreateLogStream",
+              "logs:PutLogEvents"
+            ],
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "dynamodb:GetItem",
+              "dynamodb:PutItem",
+              "dynamodb:UpdateItem",
+              "dynamodb:DeleteItem",
+              "dynamodb:Query",
+              "dynamodb:Scan"
+            ],
+            "Resource": [
+              {
+                "Fn::GetAtt": [
+                  "OrdersTable",
+                  "Arn"
+                ]
+              },
+              {
+                "Fn::Sub": "${OrdersTable.Arn}/index/*"
+              }
+            ]
+          },
+          {
+            "Effect": "Allow",
+            "Action": [
+              "lambda:InvokeFunction"
+            ],
+            "Resource": [
+              {
+                "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:taller-develop-Products-*"
+              }
+            ]
+          }
+        ],
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "CreateOrderLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/taller-develop-Orders-Create"
+              }
+            },
+            "GetOrderLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/taller-orders-develop-getOrder"
+              }
+            },
+            "ListOrdersByUserIdLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/taller-develop-Orders-ListOrdersByUserId"
+              }
+            },
+            "ConfirmOrderLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/taller-develop-Orders-Confirm"
+              }
+            },
+            "CancelOrderLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/taller-develop-Orders-Cancel"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "taller-orders",
+                          "develop",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Create:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-ListOrdersByUserId:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Confirm:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Cancel:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-orders-develop*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Create:*:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-ListOrdersByUserId:*:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Confirm:*:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Cancel:*:*"
+                            },
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-orders-develop*:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogGroup",
+                            "logs:CreateLogStream",
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": "*"
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "dynamodb:GetItem",
+                            "dynamodb:PutItem",
+                            "dynamodb:UpdateItem",
+                            "dynamodb:DeleteItem",
+                            "dynamodb:Query",
+                            "dynamodb:Scan"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::GetAtt": [
+                                "OrdersTable",
+                                "Arn"
+                              ]
+                            },
+                            {
+                              "Fn::Sub": "${OrdersTable.Arn}/index/*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "lambda:InvokeFunction"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:taller-develop-Products-*"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "taller-orders",
+                      "develop",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                }
+              }
+            },
+            "CreateOrderLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                  "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+                },
+                "Handler": "src/handlers/createOrder.createOrder",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "taller-develop-Orders-Create",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "develop",
+                    "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                    "ORDERS_TABLE": {
+                      "Ref": "OrdersTable"
+                    },
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "CreateOrderLogGroup"
+              ]
+            },
+            "GetOrderLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                  "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+                },
+                "Handler": "src/handlers/getOrder.getOrder",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "taller-orders-develop-getOrder",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "develop",
+                    "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                    "ORDERS_TABLE": {
+                      "Ref": "OrdersTable"
+                    },
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "GetOrderLogGroup"
+              ]
+            },
+            "ListOrdersByUserIdLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                  "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+                },
+                "Handler": "src/handlers/listOrdersByUserId.listOrdersByUserId",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "taller-develop-Orders-ListOrdersByUserId",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "develop",
+                    "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                    "ORDERS_TABLE": {
+                      "Ref": "OrdersTable"
+                    },
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "ListOrdersByUserIdLogGroup"
+              ]
+            },
+            "ConfirmOrderLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                  "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+                },
+                "Handler": "src/handlers/confirmOrder.confirmOrder",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "taller-develop-Orders-Confirm",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "develop",
+                    "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                    "ORDERS_TABLE": {
+                      "Ref": "OrdersTable"
+                    },
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "ConfirmOrderLogGroup"
+              ]
+            },
+            "CancelOrderLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                  "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+                },
+                "Handler": "src/handlers/cancelOrder.cancelOrder",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "taller-develop-Orders-Cancel",
+                "MemorySize": 1024,
+                "Timeout": 6,
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "develop",
+                    "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                    "ORDERS_TABLE": {
+                      "Ref": "OrdersTable"
+                    },
+                    "NODE_OPTIONS": "--enable-source-maps"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "CancelOrderLogGroup"
+              ]
+            },
+            "CreateOrderLambdaVersionlEeMwB0GXw0zPiQUgO5oRpFy9HyUHeBtQOmDKobGU": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "CreateOrderLambdaFunction"
+                },
+                "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+              }
+            },
+            "GetOrderLambdaVersion9Z0dzCwqQR1KhapdrPrVyC5PJJ5OSjFXLRPMi0zdDbc": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "GetOrderLambdaFunction"
+                },
+                "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+              }
+            },
+            "ListOrdersByUserIdLambdaVersionJsaRRD30MCl5VPlwQKBBX7CBMUzsXQaeJ8sltT9NVsE": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "ListOrdersByUserIdLambdaFunction"
+                },
+                "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+              }
+            },
+            "ConfirmOrderLambdaVersionqivEQNeDm2r93WLAbHoFZyuT91WhApWwC7bd0F15ebA": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "ConfirmOrderLambdaFunction"
+                },
+                "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+              }
+            },
+            "CancelOrderLambdaVersionugYWfWzkN7rjnpEasDEMMuZVxRtThilmIWGCmbh7U": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "CancelOrderLambdaFunction"
+                },
+                "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+              }
+            },
+            "ApiGatewayResourceOrders": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Fn::ImportValue": "MainRestApiRootResourceId"
+                },
+                "PathPart": "orders",
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayResourceOrdersCreate": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceOrders"
+                },
+                "PathPart": "create",
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayResourceOrdersIdVar": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceOrders"
+                },
+                "PathPart": "{id}",
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayResourceOrdersIdVarConfirm": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceOrdersIdVar"
+                },
+                "PathPart": "confirm",
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayResourceOrdersIdVarCancel": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceOrdersIdVar"
+                },
+                "PathPart": "cancel",
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayResourceOrdersList": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceOrders"
+                },
+                "PathPart": "list",
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayResourceOrdersListUsers": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceOrdersList"
+                },
+                "PathPart": "users",
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayResourceOrdersListUsersUseridVar": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Ref": "ApiGatewayResourceOrdersListUsers"
+                },
+                "PathPart": "{userId}",
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayMethodOrdersCreateOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersCreate"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayMethodOrdersIdVarOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersIdVar"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayMethodOrdersListUsersUseridVarOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersListUsersUseridVar"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayMethodOrdersIdVarConfirmOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersIdVarConfirm"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayMethodOrdersIdVarCancelOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersIdVarCancel"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                }
+              }
+            },
+            "ApiGatewayMethodOrdersCreatePost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersCreate"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "CUSTOM",
+                "AuthorizerId": {
+                  "Fn::ImportValue": "MainAuthorizerId"
+                },
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "CreateOrderLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "CreateOrderLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodOrdersIdVarGet": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "GET",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersIdVar"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "CUSTOM",
+                "AuthorizerId": {
+                  "Fn::ImportValue": "MainAuthorizerId"
+                },
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "GetOrderLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "GetOrderLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodOrdersListUsersUseridVarGet": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "GET",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersListUsersUseridVar"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "CUSTOM",
+                "AuthorizerId": {
+                  "Fn::ImportValue": "MainAuthorizerId"
+                },
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "ListOrdersByUserIdLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "ListOrdersByUserIdLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodOrdersIdVarConfirmPost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersIdVarConfirm"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "CUSTOM",
+                "AuthorizerId": {
+                  "Fn::ImportValue": "MainAuthorizerId"
+                },
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "ConfirmOrderLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "ConfirmOrderLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodOrdersIdVarCancelPost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceOrdersIdVarCancel"
+                },
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "CUSTOM",
+                "AuthorizerId": {
+                  "Fn::ImportValue": "MainAuthorizerId"
+                },
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "CancelOrderLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "CancelOrderLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayDeployment1778974163033": {
+              "Type": "AWS::ApiGateway::Deployment",
+              "Properties": {
+                "RestApiId": {
+                  "Fn::ImportValue": "MainRestApiId"
+                },
+                "StageName": "develop"
+              },
+              "DependsOn": [
+                "ApiGatewayMethodOrdersCreateOptions",
+                "ApiGatewayMethodOrdersIdVarOptions",
+                "ApiGatewayMethodOrdersListUsersUseridVarOptions",
+                "ApiGatewayMethodOrdersIdVarConfirmOptions",
+                "ApiGatewayMethodOrdersIdVarCancelOptions",
+                "ApiGatewayMethodOrdersCreatePost",
+                "ApiGatewayMethodOrdersIdVarGet",
+                "ApiGatewayMethodOrdersListUsersUseridVarGet",
+                "ApiGatewayMethodOrdersIdVarConfirmPost",
+                "ApiGatewayMethodOrdersIdVarCancelPost"
+              ]
+            },
+            "CreateOrderLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "CreateOrderLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Fn::ImportValue": "MainRestApiId"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "GetOrderLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "GetOrderLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Fn::ImportValue": "MainRestApiId"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "ListOrdersByUserIdLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "ListOrdersByUserIdLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Fn::ImportValue": "MainRestApiId"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "ConfirmOrderLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "ConfirmOrderLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Fn::ImportValue": "MainRestApiId"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "CancelOrderLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "CancelOrderLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Fn::ImportValue": "MainRestApiId"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "OrdersTable": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "taller-orders-develop-orders",
+                "BillingMode": "PAY_PER_REQUEST",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "orderId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "userId",
+                    "AttributeType": "S"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "orderId",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "GlobalSecondaryIndexes": [
+                  {
+                    "IndexName": "UserOrdersIndex",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "userId",
+                        "KeyType": "HASH"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "Export": {
+                "Name": "sls-taller-orders-develop-ServerlessDeploymentBucketName"
+              }
+            },
+            "CreateOrderLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "CreateOrderLambdaVersionlEeMwB0GXw0zPiQUgO5oRpFy9HyUHeBtQOmDKobGU"
+              },
+              "Export": {
+                "Name": "sls-taller-orders-develop-CreateOrderLambdaFunctionQualifiedArn"
+              }
+            },
+            "GetOrderLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "GetOrderLambdaVersion9Z0dzCwqQR1KhapdrPrVyC5PJJ5OSjFXLRPMi0zdDbc"
+              },
+              "Export": {
+                "Name": "sls-taller-orders-develop-GetOrderLambdaFunctionQualifiedArn"
+              }
+            },
+            "ListOrdersByUserIdLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "ListOrdersByUserIdLambdaVersionJsaRRD30MCl5VPlwQKBBX7CBMUzsXQaeJ8sltT9NVsE"
+              },
+              "Export": {
+                "Name": "sls-taller-orders-develop-ListOrdersByUserIdLambdaFunctionQualifiedArn"
+              }
+            },
+            "ConfirmOrderLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "ConfirmOrderLambdaVersionqivEQNeDm2r93WLAbHoFZyuT91WhApWwC7bd0F15ebA"
+              },
+              "Export": {
+                "Name": "sls-taller-orders-develop-ConfirmOrderLambdaFunctionQualifiedArn"
+              }
+            },
+            "CancelOrderLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "CancelOrderLambdaVersionugYWfWzkN7rjnpEasDEMMuZVxRtThilmIWGCmbh7U"
+              },
+              "Export": {
+                "Name": "sls-taller-orders-develop-CancelOrderLambdaFunctionQualifiedArn"
+              }
+            },
+            "ServiceEndpoint": {
+              "Description": "URL of the service endpoint",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Fn::ImportValue": "MainRestApiId"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    },
+                    "/develop"
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-taller-orders-develop-ServiceEndpoint"
+              }
+            }
+          }
+        },
+        "vpc": {}
+      },
+      "functions": {
+        "createOrder": {
+          "name": "taller-develop-Orders-Create",
+          "handler": "src/handlers/createOrder.createOrder",
+          "events": [
+            {
+              "http": {
+                "method": "post",
+                "path": "orders/create",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "POST"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Date",
+                    "X-Amz-Security-Token"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "authorizer": {
+                  "type": "CUSTOM",
+                  "managedExternally": false,
+                  "authorizerId": {
+                    "Fn::ImportValue": "MainAuthorizerId"
+                  },
+                  "resultTtlInSeconds": 300,
+                  "identitySource": "method.request.header.Authorization",
+                  "claims": []
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "CreateOrderLambdaVersionlEeMwB0GXw0zPiQUgO5oRpFy9HyUHeBtQOmDKobGU"
+        },
+        "getOrder": {
+          "handler": "src/handlers/getOrder.getOrder",
+          "events": [
+            {
+              "http": {
+                "method": "get",
+                "path": "orders/{id}",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "GET"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Date",
+                    "X-Amz-Security-Token"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "authorizer": {
+                  "type": "CUSTOM",
+                  "managedExternally": false,
+                  "authorizerId": {
+                    "Fn::ImportValue": "MainAuthorizerId"
+                  },
+                  "resultTtlInSeconds": 300,
+                  "identitySource": "method.request.header.Authorization",
+                  "claims": []
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "name": "taller-orders-develop-getOrder",
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "GetOrderLambdaVersion9Z0dzCwqQR1KhapdrPrVyC5PJJ5OSjFXLRPMi0zdDbc"
+        },
+        "listOrdersByUserId": {
+          "name": "taller-develop-Orders-ListOrdersByUserId",
+          "handler": "src/handlers/listOrdersByUserId.listOrdersByUserId",
+          "events": [
+            {
+              "http": {
+                "method": "get",
+                "path": "orders/list/users/{userId}",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "GET"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Date",
+                    "X-Amz-Security-Token"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "authorizer": {
+                  "type": "CUSTOM",
+                  "managedExternally": false,
+                  "authorizerId": {
+                    "Fn::ImportValue": "MainAuthorizerId"
+                  },
+                  "resultTtlInSeconds": 300,
+                  "identitySource": "method.request.header.Authorization",
+                  "claims": []
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "ListOrdersByUserIdLambdaVersionJsaRRD30MCl5VPlwQKBBX7CBMUzsXQaeJ8sltT9NVsE"
+        },
+        "confirmOrder": {
+          "name": "taller-develop-Orders-Confirm",
+          "handler": "src/handlers/confirmOrder.confirmOrder",
+          "events": [
+            {
+              "http": {
+                "method": "post",
+                "path": "orders/{id}/confirm",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "POST"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Date",
+                    "X-Amz-Security-Token"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "authorizer": {
+                  "type": "CUSTOM",
+                  "managedExternally": false,
+                  "authorizerId": {
+                    "Fn::ImportValue": "MainAuthorizerId"
+                  },
+                  "resultTtlInSeconds": 300,
+                  "identitySource": "method.request.header.Authorization",
+                  "claims": []
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "ConfirmOrderLambdaVersionqivEQNeDm2r93WLAbHoFZyuT91WhApWwC7bd0F15ebA"
+        },
+        "cancelOrder": {
+          "name": "taller-develop-Orders-Cancel",
+          "handler": "src/handlers/cancelOrder.cancelOrder",
+          "events": [
+            {
+              "http": {
+                "method": "post",
+                "path": "orders/{id}/cancel",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "POST"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Date",
+                    "X-Amz-Security-Token"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "authorizer": {
+                  "type": "CUSTOM",
+                  "managedExternally": false,
+                  "authorizerId": {
+                    "Fn::ImportValue": "MainAuthorizerId"
+                  },
+                  "resultTtlInSeconds": 300,
+                  "identitySource": "method.request.header.Authorization",
+                  "claims": []
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "environment": {
+            "NODE_OPTIONS": "--enable-source-maps"
+          },
+          "package": {},
+          "memory": 1024,
+          "timeout": 6,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "CancelOrderLambdaVersionugYWfWzkN7rjnpEasDEMMuZVxRtThilmIWGCmbh7U"
+        }
+      },
+      "resources": {
+        "Resources": {
+          "OrdersTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "taller-orders-develop-orders",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "orderId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "orderId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "UserOrdersIndex",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "userId",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "Outputs": {}
+      }
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs22.x",
+      "stage": "develop",
+      "region": "us-east-1",
+      "environment": {
+        "STAGE": "develop",
+        "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+        "ORDERS_TABLE": {
+          "Ref": "OrdersTable"
+        }
+      },
+      "apiGateway": {
+        "restApiId": {
+          "Fn::ImportValue": "MainRestApiId"
+        },
+        "restApiRootResourceId": {
+          "Fn::ImportValue": "MainRestApiRootResourceId"
+        }
+      },
+      "iamRoleStatements": [
+        {
+          "Effect": "Allow",
+          "Action": [
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "Resource": "*"
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "dynamodb:GetItem",
+            "dynamodb:PutItem",
+            "dynamodb:UpdateItem",
+            "dynamodb:DeleteItem",
+            "dynamodb:Query",
+            "dynamodb:Scan"
+          ],
+          "Resource": [
+            {
+              "Fn::GetAtt": [
+                "OrdersTable",
+                "Arn"
+              ]
+            },
+            {
+              "Fn::Sub": "${OrdersTable.Arn}/index/*"
+            }
+          ]
+        },
+        {
+          "Effect": "Allow",
+          "Action": [
+            "lambda:InvokeFunction"
+          ],
+          "Resource": [
+            {
+              "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:taller-develop-Products-*"
+            }
+          ]
+        }
+      ],
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "CreateOrderLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/taller-develop-Orders-Create"
+            }
+          },
+          "GetOrderLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/taller-orders-develop-getOrder"
+            }
+          },
+          "ListOrdersByUserIdLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/taller-develop-Orders-ListOrdersByUserId"
+            }
+          },
+          "ConfirmOrderLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/taller-develop-Orders-Confirm"
+            }
+          },
+          "CancelOrderLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/taller-develop-Orders-Cancel"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "taller-orders",
+                        "develop",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Create:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-ListOrdersByUserId:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Confirm:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Cancel:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-orders-develop*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Create:*:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-ListOrdersByUserId:*:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Confirm:*:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Cancel:*:*"
+                          },
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-orders-develop*:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogGroup",
+                          "logs:CreateLogStream",
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": "*"
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "dynamodb:GetItem",
+                          "dynamodb:PutItem",
+                          "dynamodb:UpdateItem",
+                          "dynamodb:DeleteItem",
+                          "dynamodb:Query",
+                          "dynamodb:Scan"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::GetAtt": [
+                              "OrdersTable",
+                              "Arn"
+                            ]
+                          },
+                          {
+                            "Fn::Sub": "${OrdersTable.Arn}/index/*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "lambda:InvokeFunction"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:taller-develop-Products-*"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "taller-orders",
+                    "develop",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "CreateOrderLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+              },
+              "Handler": "src/handlers/createOrder.createOrder",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "taller-develop-Orders-Create",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "STAGE": "develop",
+                  "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                  "ORDERS_TABLE": {
+                    "Ref": "OrdersTable"
+                  },
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "CreateOrderLogGroup"
+            ]
+          },
+          "GetOrderLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+              },
+              "Handler": "src/handlers/getOrder.getOrder",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "taller-orders-develop-getOrder",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "STAGE": "develop",
+                  "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                  "ORDERS_TABLE": {
+                    "Ref": "OrdersTable"
+                  },
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "GetOrderLogGroup"
+            ]
+          },
+          "ListOrdersByUserIdLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+              },
+              "Handler": "src/handlers/listOrdersByUserId.listOrdersByUserId",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "taller-develop-Orders-ListOrdersByUserId",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "STAGE": "develop",
+                  "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                  "ORDERS_TABLE": {
+                    "Ref": "OrdersTable"
+                  },
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "ListOrdersByUserIdLogGroup"
+            ]
+          },
+          "ConfirmOrderLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+              },
+              "Handler": "src/handlers/confirmOrder.confirmOrder",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "taller-develop-Orders-Confirm",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "STAGE": "develop",
+                  "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                  "ORDERS_TABLE": {
+                    "Ref": "OrdersTable"
+                  },
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "ConfirmOrderLogGroup"
+            ]
+          },
+          "CancelOrderLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+                "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+              },
+              "Handler": "src/handlers/cancelOrder.cancelOrder",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "taller-develop-Orders-Cancel",
+              "MemorySize": 1024,
+              "Timeout": 6,
+              "Environment": {
+                "Variables": {
+                  "STAGE": "develop",
+                  "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                  "ORDERS_TABLE": {
+                    "Ref": "OrdersTable"
+                  },
+                  "NODE_OPTIONS": "--enable-source-maps"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "CancelOrderLogGroup"
+            ]
+          },
+          "CreateOrderLambdaVersionlEeMwB0GXw0zPiQUgO5oRpFy9HyUHeBtQOmDKobGU": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "CreateOrderLambdaFunction"
+              },
+              "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+            }
+          },
+          "GetOrderLambdaVersion9Z0dzCwqQR1KhapdrPrVyC5PJJ5OSjFXLRPMi0zdDbc": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "GetOrderLambdaFunction"
+              },
+              "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+            }
+          },
+          "ListOrdersByUserIdLambdaVersionJsaRRD30MCl5VPlwQKBBX7CBMUzsXQaeJ8sltT9NVsE": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "ListOrdersByUserIdLambdaFunction"
+              },
+              "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+            }
+          },
+          "ConfirmOrderLambdaVersionqivEQNeDm2r93WLAbHoFZyuT91WhApWwC7bd0F15ebA": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "ConfirmOrderLambdaFunction"
+              },
+              "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+            }
+          },
+          "CancelOrderLambdaVersionugYWfWzkN7rjnpEasDEMMuZVxRtThilmIWGCmbh7U": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "CancelOrderLambdaFunction"
+              },
+              "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+            }
+          },
+          "ApiGatewayResourceOrders": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::ImportValue": "MainRestApiRootResourceId"
+              },
+              "PathPart": "orders",
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayResourceOrdersCreate": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceOrders"
+              },
+              "PathPart": "create",
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayResourceOrdersIdVar": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceOrders"
+              },
+              "PathPart": "{id}",
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayResourceOrdersIdVarConfirm": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceOrdersIdVar"
+              },
+              "PathPart": "confirm",
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayResourceOrdersIdVarCancel": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceOrdersIdVar"
+              },
+              "PathPart": "cancel",
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayResourceOrdersList": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceOrders"
+              },
+              "PathPart": "list",
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayResourceOrdersListUsers": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceOrdersList"
+              },
+              "PathPart": "users",
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayResourceOrdersListUsersUseridVar": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Ref": "ApiGatewayResourceOrdersListUsers"
+              },
+              "PathPart": "{userId}",
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayMethodOrdersCreateOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersCreate"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayMethodOrdersIdVarOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersIdVar"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayMethodOrdersListUsersUseridVarOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersListUsersUseridVar"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayMethodOrdersIdVarConfirmOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersIdVarConfirm"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayMethodOrdersIdVarCancelOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersIdVarCancel"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              }
+            }
+          },
+          "ApiGatewayMethodOrdersCreatePost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersCreate"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "CUSTOM",
+              "AuthorizerId": {
+                "Fn::ImportValue": "MainAuthorizerId"
+              },
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "CreateOrderLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "CreateOrderLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodOrdersIdVarGet": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "GET",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersIdVar"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "CUSTOM",
+              "AuthorizerId": {
+                "Fn::ImportValue": "MainAuthorizerId"
+              },
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "GetOrderLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "GetOrderLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodOrdersListUsersUseridVarGet": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "GET",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersListUsersUseridVar"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "CUSTOM",
+              "AuthorizerId": {
+                "Fn::ImportValue": "MainAuthorizerId"
+              },
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "ListOrdersByUserIdLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "ListOrdersByUserIdLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodOrdersIdVarConfirmPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersIdVarConfirm"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "CUSTOM",
+              "AuthorizerId": {
+                "Fn::ImportValue": "MainAuthorizerId"
+              },
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "ConfirmOrderLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "ConfirmOrderLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodOrdersIdVarCancelPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceOrdersIdVarCancel"
+              },
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "CUSTOM",
+              "AuthorizerId": {
+                "Fn::ImportValue": "MainAuthorizerId"
+              },
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "CancelOrderLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "CancelOrderLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayDeployment1778974163033": {
+            "Type": "AWS::ApiGateway::Deployment",
+            "Properties": {
+              "RestApiId": {
+                "Fn::ImportValue": "MainRestApiId"
+              },
+              "StageName": "develop"
+            },
+            "DependsOn": [
+              "ApiGatewayMethodOrdersCreateOptions",
+              "ApiGatewayMethodOrdersIdVarOptions",
+              "ApiGatewayMethodOrdersListUsersUseridVarOptions",
+              "ApiGatewayMethodOrdersIdVarConfirmOptions",
+              "ApiGatewayMethodOrdersIdVarCancelOptions",
+              "ApiGatewayMethodOrdersCreatePost",
+              "ApiGatewayMethodOrdersIdVarGet",
+              "ApiGatewayMethodOrdersListUsersUseridVarGet",
+              "ApiGatewayMethodOrdersIdVarConfirmPost",
+              "ApiGatewayMethodOrdersIdVarCancelPost"
+            ]
+          },
+          "CreateOrderLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "CreateOrderLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Fn::ImportValue": "MainRestApiId"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "GetOrderLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "GetOrderLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Fn::ImportValue": "MainRestApiId"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "ListOrdersByUserIdLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "ListOrdersByUserIdLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Fn::ImportValue": "MainRestApiId"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "ConfirmOrderLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "ConfirmOrderLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Fn::ImportValue": "MainRestApiId"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "CancelOrderLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "CancelOrderLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Fn::ImportValue": "MainRestApiId"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "OrdersTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "taller-orders-develop-orders",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "orderId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "orderId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "UserOrdersIndex",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "userId",
+                      "KeyType": "HASH"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+            "Export": {
+              "Name": "sls-taller-orders-develop-ServerlessDeploymentBucketName"
+            }
+          },
+          "CreateOrderLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "CreateOrderLambdaVersionlEeMwB0GXw0zPiQUgO5oRpFy9HyUHeBtQOmDKobGU"
+            },
+            "Export": {
+              "Name": "sls-taller-orders-develop-CreateOrderLambdaFunctionQualifiedArn"
+            }
+          },
+          "GetOrderLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "GetOrderLambdaVersion9Z0dzCwqQR1KhapdrPrVyC5PJJ5OSjFXLRPMi0zdDbc"
+            },
+            "Export": {
+              "Name": "sls-taller-orders-develop-GetOrderLambdaFunctionQualifiedArn"
+            }
+          },
+          "ListOrdersByUserIdLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "ListOrdersByUserIdLambdaVersionJsaRRD30MCl5VPlwQKBBX7CBMUzsXQaeJ8sltT9NVsE"
+            },
+            "Export": {
+              "Name": "sls-taller-orders-develop-ListOrdersByUserIdLambdaFunctionQualifiedArn"
+            }
+          },
+          "ConfirmOrderLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "ConfirmOrderLambdaVersionqivEQNeDm2r93WLAbHoFZyuT91WhApWwC7bd0F15ebA"
+            },
+            "Export": {
+              "Name": "sls-taller-orders-develop-ConfirmOrderLambdaFunctionQualifiedArn"
+            }
+          },
+          "CancelOrderLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "CancelOrderLambdaVersionugYWfWzkN7rjnpEasDEMMuZVxRtThilmIWGCmbh7U"
+            },
+            "Export": {
+              "Name": "sls-taller-orders-develop-CancelOrderLambdaFunctionQualifiedArn"
+            }
+          },
+          "ServiceEndpoint": {
+            "Description": "URL of the service endpoint",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Fn::ImportValue": "MainRestApiId"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  },
+                  "/develop"
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-taller-orders-develop-ServiceEndpoint"
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "serviceRawFile": "service: taller-orders\nframeworkVersion: \"4\"\n\nprovider:\n  name: aws\n  runtime: nodejs22.x\n  stage: ${opt:stage, 'local'}\n  region: us-east-1\n  environment:\n    STAGE: ${self:provider.stage}\n    CORS_ORIGINS: ${file(./config/config-${self:provider.stage}.json):CORS_ORIGINS}\n    ORDERS_TABLE: !Ref OrdersTable\n  apiGateway:\n    restApiId: !ImportValue MainRestApiId\n    restApiRootResourceId: !ImportValue MainRestApiRootResourceId\n  iamRoleStatements:\n    - Effect: Allow\n      Action:\n        - logs:CreateLogGroup\n        - logs:CreateLogStream\n        - logs:PutLogEvents\n      Resource: \"*\"\n    - Effect: Allow\n      Action:\n        - dynamodb:GetItem\n        - dynamodb:PutItem\n        - dynamodb:UpdateItem\n        - dynamodb:DeleteItem\n        - dynamodb:Query\n        - dynamodb:Scan\n      Resource:\n        - !GetAtt OrdersTable.Arn\n        - !Sub \"${OrdersTable.Arn}/index/*\"\n    - Effect: Allow\n      Action:\n        - lambda:InvokeFunction\n      Resource:\n        - !Sub \"arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:taller-${self:provider.stage}-Products-*\"\n\nfunctions:\n  createOrder:\n    name: taller-${self:provider.stage}-Orders-Create\n    handler: src/handlers/createOrder.createOrder\n    events:\n      - http:\n          method: post\n          path: /orders/create\n          cors:\n            origin: '*'\n            headers:\n              - Content-Type\n              - Authorization\n              - X-Api-Key\n              - X-Amz-Date\n              - X-Amz-Security-Token\n          authorizer:\n            type: CUSTOM\n            authorizerId: !ImportValue MainAuthorizerId\n\n  getOrder:\n    handler: src/handlers/getOrder.getOrder\n    events:\n      - http:\n          method: get\n          path: /orders/{id}\n          cors:\n            origin: '*'\n            headers:\n              - Content-Type\n              - Authorization\n              - X-Api-Key\n              - X-Amz-Date\n              - X-Amz-Security-Token\n          authorizer:\n            type: CUSTOM\n            authorizerId: !ImportValue MainAuthorizerId\n\n  listOrdersByUserId:\n    name: taller-${self:provider.stage}-Orders-ListOrdersByUserId\n    handler: src/handlers/listOrdersByUserId.listOrdersByUserId\n    events:\n      - http:\n          method: get\n          path: /orders/list/users/{userId}\n          cors:\n            origin: '*'\n            headers:\n              - Content-Type\n              - Authorization\n              - X-Api-Key\n              - X-Amz-Date\n              - X-Amz-Security-Token\n          authorizer:\n            type: CUSTOM\n            authorizerId: !ImportValue MainAuthorizerId\n\n  confirmOrder:\n    name: taller-${self:provider.stage}-Orders-Confirm\n    handler: src/handlers/confirmOrder.confirmOrder\n    events:\n      - http:\n          method: post\n          path: /orders/{id}/confirm\n          cors:\n            origin: '*'\n            headers:\n              - Content-Type\n              - Authorization\n              - X-Api-Key\n              - X-Amz-Date\n              - X-Amz-Security-Token\n          authorizer:\n            type: CUSTOM\n            authorizerId: !ImportValue MainAuthorizerId\n\n  cancelOrder:\n    name: taller-${self:provider.stage}-Orders-Cancel\n    handler: src/handlers/cancelOrder.cancelOrder\n    events:\n      - http:\n          method: post\n          path: /orders/{id}/cancel\n          cors:\n            origin: '*'\n            headers:\n              - Content-Type\n              - Authorization\n              - X-Api-Key\n              - X-Amz-Date\n              - X-Amz-Security-Token\n          authorizer:\n            type: CUSTOM\n            authorizerId: !ImportValue MainAuthorizerId\n\nresources:\n  Resources:\n    OrdersTable:\n      Type: AWS::DynamoDB::Table\n      Properties: \n        TableName: ${self:service}-${self:provider.stage}-orders\n        BillingMode: PAY_PER_REQUEST\n        AttributeDefinitions:\n          - AttributeName: orderId\n            AttributeType: S\n          - AttributeName: userId\n            AttributeType: S\n        KeySchema:\n          - AttributeName: orderId\n            KeyType: HASH\n        GlobalSecondaryIndexes:\n          - IndexName: UserOrdersIndex\n            KeySchema: \n              - AttributeName: userId\n                KeyType: HASH\n            Projection:\n              ProjectionType: ALL",
+    "command": [
+      "deploy"
+    ],
+    "options": {
+      "stage": "develop",
+      "aws-profile": "serverless_user_personal"
+    },
+    "orgId": "a74ebc38-4a37-48fd-89e3-0aedda0aa972",
+    "orgName": "karencervantes",
+    "userId": "hql5ZS4lGvRrLwmgyK",
+    "userName": "karencervantes",
+    "serviceProviderAwsAccountId": "912532823504",
+    "serviceProviderAwsCfStackName": "taller-orders-develop",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:us-east-1:912532823504:stack/taller-orders-develop/99a7fa40-5167-11f1-9d36-0affe2cdd141",
+    "serviceProviderAwsCfStackCreated": "2026-05-16T20:41:22.788Z",
+    "serviceProviderAwsCfStackUpdated": "2026-05-16T23:16:53.282Z",
+    "serviceProviderAwsCfStackStatus": "UPDATE_COMPLETE",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "CreateOrderLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:912532823504:function:taller-develop-Orders-Create:13",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-taller-orders-develop-CreateOrderLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "ConfirmOrderLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:912532823504:function:taller-develop-Orders-Confirm:1",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-taller-orders-develop-ConfirmOrderLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "CancelOrderLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:912532823504:function:taller-develop-Orders-Cancel:1",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-taller-orders-develop-CancelOrderLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "GetOrderLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:912532823504:function:taller-orders-develop-getOrder:7",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-taller-orders-develop-GetOrderLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "ListOrdersByUserIdLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:us-east-1:912532823504:function:taller-develop-Orders-ListOrdersByUserId:2",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-taller-orders-develop-ListOrdersByUserIdLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "ServiceEndpoint",
+        "OutputValue": "https://i0bogu0de6.execute-api.us-east-1.amazonaws.com/develop",
+        "Description": "URL of the service endpoint",
+        "ExportName": "sls-taller-orders-develop-ServiceEndpoint"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+        "ExportName": "sls-taller-orders-develop-ServerlessDeploymentBucketName"
+      }
+    ],
+    "compiledCloudFormationTemplate": {
+      "AWSTemplateFormatVersion": "2010-09-09",
+      "Description": "The AWS CloudFormation template for this Serverless application",
+      "Resources": {
+        "CreateOrderLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/taller-develop-Orders-Create"
+          }
+        },
+        "GetOrderLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/taller-orders-develop-getOrder"
+          }
+        },
+        "ListOrdersByUserIdLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/taller-develop-Orders-ListOrdersByUserId"
+          }
+        },
+        "ConfirmOrderLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/taller-develop-Orders-Confirm"
+          }
+        },
+        "CancelOrderLogGroup": {
+          "Type": "AWS::Logs::LogGroup",
+          "Properties": {
+            "LogGroupName": "/aws/lambda/taller-develop-Orders-Cancel"
+          }
+        },
+        "IamRoleLambdaExecution": {
+          "Type": "AWS::IAM::Role",
+          "Properties": {
+            "AssumeRolePolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Principal": {
+                    "Service": [
+                      "lambda.amazonaws.com"
+                    ]
+                  },
+                  "Action": [
+                    "sts:AssumeRole"
+                  ]
+                }
+              ]
+            },
+            "Policies": [
+              {
+                "PolicyName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "taller-orders",
+                      "develop",
+                      "lambda"
+                    ]
+                  ]
+                },
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogStream",
+                        "logs:CreateLogGroup",
+                        "logs:TagResource"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Create:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-ListOrdersByUserId:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Confirm:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Cancel:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-orders-develop*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Create:*:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-ListOrdersByUserId:*:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Confirm:*:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-develop-Orders-Cancel:*:*"
+                        },
+                        {
+                          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/taller-orders-develop*:*:*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "logs:CreateLogGroup",
+                        "logs:CreateLogStream",
+                        "logs:PutLogEvents"
+                      ],
+                      "Resource": "*"
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "dynamodb:GetItem",
+                        "dynamodb:PutItem",
+                        "dynamodb:UpdateItem",
+                        "dynamodb:DeleteItem",
+                        "dynamodb:Query",
+                        "dynamodb:Scan"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::GetAtt": [
+                            "OrdersTable",
+                            "Arn"
+                          ]
+                        },
+                        {
+                          "Fn::Sub": "${OrdersTable.Arn}/index/*"
+                        }
+                      ]
+                    },
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "lambda:InvokeFunction"
+                      ],
+                      "Resource": [
+                        {
+                          "Fn::Sub": "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:taller-develop-Products-*"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "Path": "/",
+            "RoleName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "taller-orders",
+                  "develop",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "lambdaRole"
+                ]
+              ]
+            }
+          }
+        },
+        "CreateOrderLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+            },
+            "Handler": "src/handlers/createOrder.createOrder",
+            "Runtime": "nodejs22.x",
+            "FunctionName": "taller-develop-Orders-Create",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "STAGE": "develop",
+                "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                "ORDERS_TABLE": {
+                  "Ref": "OrdersTable"
+                },
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "CreateOrderLogGroup"
+          ]
+        },
+        "GetOrderLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+            },
+            "Handler": "src/handlers/getOrder.getOrder",
+            "Runtime": "nodejs22.x",
+            "FunctionName": "taller-orders-develop-getOrder",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "STAGE": "develop",
+                "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                "ORDERS_TABLE": {
+                  "Ref": "OrdersTable"
+                },
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "GetOrderLogGroup"
+          ]
+        },
+        "ListOrdersByUserIdLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+            },
+            "Handler": "src/handlers/listOrdersByUserId.listOrdersByUserId",
+            "Runtime": "nodejs22.x",
+            "FunctionName": "taller-develop-Orders-ListOrdersByUserId",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "STAGE": "develop",
+                "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                "ORDERS_TABLE": {
+                  "Ref": "OrdersTable"
+                },
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "ListOrdersByUserIdLogGroup"
+          ]
+        },
+        "ConfirmOrderLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+            },
+            "Handler": "src/handlers/confirmOrder.confirmOrder",
+            "Runtime": "nodejs22.x",
+            "FunctionName": "taller-develop-Orders-Confirm",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "STAGE": "develop",
+                "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                "ORDERS_TABLE": {
+                  "Ref": "OrdersTable"
+                },
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "ConfirmOrderLogGroup"
+          ]
+        },
+        "CancelOrderLambdaFunction": {
+          "Type": "AWS::Lambda::Function",
+          "Properties": {
+            "Code": {
+              "S3Bucket": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+              "S3Key": "serverless/taller-orders/develop/1778974168680-2026-05-16T23:29:28.680Z/taller-orders.zip"
+            },
+            "Handler": "src/handlers/cancelOrder.cancelOrder",
+            "Runtime": "nodejs22.x",
+            "FunctionName": "taller-develop-Orders-Cancel",
+            "MemorySize": 1024,
+            "Timeout": 6,
+            "Environment": {
+              "Variables": {
+                "STAGE": "develop",
+                "CORS_ORIGINS": "http://localhost:3000,http://localhost:5173",
+                "ORDERS_TABLE": {
+                  "Ref": "OrdersTable"
+                },
+                "NODE_OPTIONS": "--enable-source-maps"
+              }
+            },
+            "Role": {
+              "Fn::GetAtt": [
+                "IamRoleLambdaExecution",
+                "Arn"
+              ]
+            }
+          },
+          "DependsOn": [
+            "CancelOrderLogGroup"
+          ]
+        },
+        "CreateOrderLambdaVersionlEeMwB0GXw0zPiQUgO5oRpFy9HyUHeBtQOmDKobGU": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "CreateOrderLambdaFunction"
+            },
+            "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+          }
+        },
+        "GetOrderLambdaVersion9Z0dzCwqQR1KhapdrPrVyC5PJJ5OSjFXLRPMi0zdDbc": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "GetOrderLambdaFunction"
+            },
+            "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+          }
+        },
+        "ListOrdersByUserIdLambdaVersionJsaRRD30MCl5VPlwQKBBX7CBMUzsXQaeJ8sltT9NVsE": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "ListOrdersByUserIdLambdaFunction"
+            },
+            "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+          }
+        },
+        "ConfirmOrderLambdaVersionqivEQNeDm2r93WLAbHoFZyuT91WhApWwC7bd0F15ebA": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "ConfirmOrderLambdaFunction"
+            },
+            "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+          }
+        },
+        "CancelOrderLambdaVersionugYWfWzkN7rjnpEasDEMMuZVxRtThilmIWGCmbh7U": {
+          "Type": "AWS::Lambda::Version",
+          "DeletionPolicy": "Retain",
+          "Properties": {
+            "FunctionName": {
+              "Ref": "CancelOrderLambdaFunction"
+            },
+            "CodeSha256": "oHxHTDkq5adJISX6XKVTIi//luqvHIP9/T0y9+6afC8="
+          }
+        },
+        "ApiGatewayResourceOrders": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Fn::ImportValue": "MainRestApiRootResourceId"
+            },
+            "PathPart": "orders",
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayResourceOrdersCreate": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceOrders"
+            },
+            "PathPart": "create",
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayResourceOrdersIdVar": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceOrders"
+            },
+            "PathPart": "{id}",
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayResourceOrdersIdVarConfirm": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceOrdersIdVar"
+            },
+            "PathPart": "confirm",
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayResourceOrdersIdVarCancel": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceOrdersIdVar"
+            },
+            "PathPart": "cancel",
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayResourceOrdersList": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceOrders"
+            },
+            "PathPart": "list",
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayResourceOrdersListUsers": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceOrdersList"
+            },
+            "PathPart": "users",
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayResourceOrdersListUsersUseridVar": {
+          "Type": "AWS::ApiGateway::Resource",
+          "Properties": {
+            "ParentId": {
+              "Ref": "ApiGatewayResourceOrdersListUsers"
+            },
+            "PathPart": "{userId}",
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayMethodOrdersCreateOptions": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "AuthorizationType": "NONE",
+            "HttpMethod": "OPTIONS",
+            "MethodResponses": [
+              {
+                "StatusCode": "200",
+                "ResponseParameters": {
+                  "method.response.header.Access-Control-Allow-Origin": true,
+                  "method.response.header.Access-Control-Allow-Headers": true,
+                  "method.response.header.Access-Control-Allow-Methods": true
+                },
+                "ResponseModels": {}
+              }
+            ],
+            "RequestParameters": {},
+            "Integration": {
+              "Type": "MOCK",
+              "RequestTemplates": {
+                "application/json": "{statusCode:200}"
+              },
+              "ContentHandling": "CONVERT_TO_TEXT",
+              "IntegrationResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": "'*'",
+                    "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                    "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                  },
+                  "ResponseTemplates": {
+                    "application/json": ""
+                  }
+                }
+              ]
+            },
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersCreate"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayMethodOrdersIdVarOptions": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "AuthorizationType": "NONE",
+            "HttpMethod": "OPTIONS",
+            "MethodResponses": [
+              {
+                "StatusCode": "200",
+                "ResponseParameters": {
+                  "method.response.header.Access-Control-Allow-Origin": true,
+                  "method.response.header.Access-Control-Allow-Headers": true,
+                  "method.response.header.Access-Control-Allow-Methods": true
+                },
+                "ResponseModels": {}
+              }
+            ],
+            "RequestParameters": {},
+            "Integration": {
+              "Type": "MOCK",
+              "RequestTemplates": {
+                "application/json": "{statusCode:200}"
+              },
+              "ContentHandling": "CONVERT_TO_TEXT",
+              "IntegrationResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": "'*'",
+                    "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                    "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                  },
+                  "ResponseTemplates": {
+                    "application/json": ""
+                  }
+                }
+              ]
+            },
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersIdVar"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayMethodOrdersListUsersUseridVarOptions": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "AuthorizationType": "NONE",
+            "HttpMethod": "OPTIONS",
+            "MethodResponses": [
+              {
+                "StatusCode": "200",
+                "ResponseParameters": {
+                  "method.response.header.Access-Control-Allow-Origin": true,
+                  "method.response.header.Access-Control-Allow-Headers": true,
+                  "method.response.header.Access-Control-Allow-Methods": true
+                },
+                "ResponseModels": {}
+              }
+            ],
+            "RequestParameters": {},
+            "Integration": {
+              "Type": "MOCK",
+              "RequestTemplates": {
+                "application/json": "{statusCode:200}"
+              },
+              "ContentHandling": "CONVERT_TO_TEXT",
+              "IntegrationResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": "'*'",
+                    "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                    "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                  },
+                  "ResponseTemplates": {
+                    "application/json": ""
+                  }
+                }
+              ]
+            },
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersListUsersUseridVar"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayMethodOrdersIdVarConfirmOptions": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "AuthorizationType": "NONE",
+            "HttpMethod": "OPTIONS",
+            "MethodResponses": [
+              {
+                "StatusCode": "200",
+                "ResponseParameters": {
+                  "method.response.header.Access-Control-Allow-Origin": true,
+                  "method.response.header.Access-Control-Allow-Headers": true,
+                  "method.response.header.Access-Control-Allow-Methods": true
+                },
+                "ResponseModels": {}
+              }
+            ],
+            "RequestParameters": {},
+            "Integration": {
+              "Type": "MOCK",
+              "RequestTemplates": {
+                "application/json": "{statusCode:200}"
+              },
+              "ContentHandling": "CONVERT_TO_TEXT",
+              "IntegrationResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": "'*'",
+                    "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                    "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                  },
+                  "ResponseTemplates": {
+                    "application/json": ""
+                  }
+                }
+              ]
+            },
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersIdVarConfirm"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayMethodOrdersIdVarCancelOptions": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "AuthorizationType": "NONE",
+            "HttpMethod": "OPTIONS",
+            "MethodResponses": [
+              {
+                "StatusCode": "200",
+                "ResponseParameters": {
+                  "method.response.header.Access-Control-Allow-Origin": true,
+                  "method.response.header.Access-Control-Allow-Headers": true,
+                  "method.response.header.Access-Control-Allow-Methods": true
+                },
+                "ResponseModels": {}
+              }
+            ],
+            "RequestParameters": {},
+            "Integration": {
+              "Type": "MOCK",
+              "RequestTemplates": {
+                "application/json": "{statusCode:200}"
+              },
+              "ContentHandling": "CONVERT_TO_TEXT",
+              "IntegrationResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": "'*'",
+                    "method.response.header.Access-Control-Allow-Headers": "'Content-Type,Authorization,X-Api-Key,X-Amz-Date,X-Amz-Security-Token'",
+                    "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                  },
+                  "ResponseTemplates": {
+                    "application/json": ""
+                  }
+                }
+              ]
+            },
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersIdVarCancel"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            }
+          }
+        },
+        "ApiGatewayMethodOrdersCreatePost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersCreate"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "CUSTOM",
+            "AuthorizerId": {
+              "Fn::ImportValue": "MainAuthorizerId"
+            },
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "CreateOrderLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "CreateOrderLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodOrdersIdVarGet": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "GET",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersIdVar"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "CUSTOM",
+            "AuthorizerId": {
+              "Fn::ImportValue": "MainAuthorizerId"
+            },
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "GetOrderLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "GetOrderLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodOrdersListUsersUseridVarGet": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "GET",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersListUsersUseridVar"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "CUSTOM",
+            "AuthorizerId": {
+              "Fn::ImportValue": "MainAuthorizerId"
+            },
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "ListOrdersByUserIdLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "ListOrdersByUserIdLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodOrdersIdVarConfirmPost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersIdVarConfirm"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "CUSTOM",
+            "AuthorizerId": {
+              "Fn::ImportValue": "MainAuthorizerId"
+            },
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "ConfirmOrderLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "ConfirmOrderLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayMethodOrdersIdVarCancelPost": {
+          "Type": "AWS::ApiGateway::Method",
+          "Properties": {
+            "HttpMethod": "POST",
+            "RequestParameters": {},
+            "ResourceId": {
+              "Ref": "ApiGatewayResourceOrdersIdVarCancel"
+            },
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            },
+            "ApiKeyRequired": "<REDACTED>",
+            "AuthorizationType": "CUSTOM",
+            "AuthorizerId": {
+              "Fn::ImportValue": "MainAuthorizerId"
+            },
+            "Integration": {
+              "IntegrationHttpMethod": "POST",
+              "Type": "AWS_PROXY",
+              "Uri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "CancelOrderLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            },
+            "MethodResponses": []
+          },
+          "DependsOn": [
+            "CancelOrderLambdaPermissionApiGateway"
+          ]
+        },
+        "ApiGatewayDeployment1778974163033": {
+          "Type": "AWS::ApiGateway::Deployment",
+          "Properties": {
+            "RestApiId": {
+              "Fn::ImportValue": "MainRestApiId"
+            },
+            "StageName": "develop"
+          },
+          "DependsOn": [
+            "ApiGatewayMethodOrdersCreateOptions",
+            "ApiGatewayMethodOrdersIdVarOptions",
+            "ApiGatewayMethodOrdersListUsersUseridVarOptions",
+            "ApiGatewayMethodOrdersIdVarConfirmOptions",
+            "ApiGatewayMethodOrdersIdVarCancelOptions",
+            "ApiGatewayMethodOrdersCreatePost",
+            "ApiGatewayMethodOrdersIdVarGet",
+            "ApiGatewayMethodOrdersListUsersUseridVarGet",
+            "ApiGatewayMethodOrdersIdVarConfirmPost",
+            "ApiGatewayMethodOrdersIdVarCancelPost"
+          ]
+        },
+        "CreateOrderLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "CreateOrderLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Fn::ImportValue": "MainRestApiId"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "GetOrderLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "GetOrderLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Fn::ImportValue": "MainRestApiId"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "ListOrdersByUserIdLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "ListOrdersByUserIdLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Fn::ImportValue": "MainRestApiId"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "ConfirmOrderLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "ConfirmOrderLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Fn::ImportValue": "MainRestApiId"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "CancelOrderLambdaPermissionApiGateway": {
+          "Type": "AWS::Lambda::Permission",
+          "Properties": {
+            "FunctionName": {
+              "Fn::GetAtt": [
+                "CancelOrderLambdaFunction",
+                "Arn"
+              ]
+            },
+            "Action": "lambda:InvokeFunction",
+            "Principal": "apigateway.amazonaws.com",
+            "SourceArn": {
+              "Fn::Join": [
+                "",
+                [
+                  "arn:",
+                  {
+                    "Ref": "AWS::Partition"
+                  },
+                  ":execute-api:",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ":",
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  ":",
+                  {
+                    "Fn::ImportValue": "MainRestApiId"
+                  },
+                  "/*/*"
+                ]
+              ]
+            }
+          }
+        },
+        "OrdersTable": {
+          "Type": "AWS::DynamoDB::Table",
+          "Properties": {
+            "TableName": "taller-orders-develop-orders",
+            "BillingMode": "PAY_PER_REQUEST",
+            "AttributeDefinitions": [
+              {
+                "AttributeName": "orderId",
+                "AttributeType": "S"
+              },
+              {
+                "AttributeName": "userId",
+                "AttributeType": "S"
+              }
+            ],
+            "KeySchema": [
+              {
+                "AttributeName": "orderId",
+                "KeyType": "HASH"
+              }
+            ],
+            "GlobalSecondaryIndexes": [
+              {
+                "IndexName": "UserOrdersIndex",
+                "KeySchema": [
+                  {
+                    "AttributeName": "userId",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "Projection": {
+                  "ProjectionType": "ALL"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "Outputs": {
+        "ServerlessDeploymentBucketName": {
+          "Value": "serverless-framework-deployments-us-east-1-af43b43a-b358",
+          "Export": {
+            "Name": "sls-taller-orders-develop-ServerlessDeploymentBucketName"
+          }
+        },
+        "CreateOrderLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "CreateOrderLambdaVersionlEeMwB0GXw0zPiQUgO5oRpFy9HyUHeBtQOmDKobGU"
+          },
+          "Export": {
+            "Name": "sls-taller-orders-develop-CreateOrderLambdaFunctionQualifiedArn"
+          }
+        },
+        "GetOrderLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "GetOrderLambdaVersion9Z0dzCwqQR1KhapdrPrVyC5PJJ5OSjFXLRPMi0zdDbc"
+          },
+          "Export": {
+            "Name": "sls-taller-orders-develop-GetOrderLambdaFunctionQualifiedArn"
+          }
+        },
+        "ListOrdersByUserIdLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "ListOrdersByUserIdLambdaVersionJsaRRD30MCl5VPlwQKBBX7CBMUzsXQaeJ8sltT9NVsE"
+          },
+          "Export": {
+            "Name": "sls-taller-orders-develop-ListOrdersByUserIdLambdaFunctionQualifiedArn"
+          }
+        },
+        "ConfirmOrderLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "ConfirmOrderLambdaVersionqivEQNeDm2r93WLAbHoFZyuT91WhApWwC7bd0F15ebA"
+          },
+          "Export": {
+            "Name": "sls-taller-orders-develop-ConfirmOrderLambdaFunctionQualifiedArn"
+          }
+        },
+        "CancelOrderLambdaFunctionQualifiedArn": {
+          "Description": "Current Lambda function version",
+          "Value": {
+            "Ref": "CancelOrderLambdaVersionugYWfWzkN7rjnpEasDEMMuZVxRtThilmIWGCmbh7U"
+          },
+          "Export": {
+            "Name": "sls-taller-orders-develop-CancelOrderLambdaFunctionQualifiedArn"
+          }
+        },
+        "ServiceEndpoint": {
+          "Description": "URL of the service endpoint",
+          "Value": {
+            "Fn::Join": [
+              "",
+              [
+                "https://",
+                {
+                  "Fn::ImportValue": "MainRestApiId"
+                },
+                ".execute-api.",
+                {
+                  "Ref": "AWS::Region"
+                },
+                ".",
+                {
+                  "Ref": "AWS::URLSuffix"
+                },
+                "/develop"
+              ]
+            ]
+          },
+          "Export": {
+            "Name": "sls-taller-orders-develop-ServiceEndpoint"
+          }
+        }
+      }
+    }
+  }
+}

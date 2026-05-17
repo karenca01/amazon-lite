@@ -1,0 +1,13 @@
+{
+  "name": "taller_gateway",
+  "version": "1.0.0",
+  "description": "Gateway de microservicios para Amazon Lite - Api Gateway",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "deploy:dev": "serverless deploy --stage develop --aws-profile serverless_user_personal",
+    "remove:dev": "serverless remove --stage develop --aws-profile serverless_user_personal",
+    "deploy:prod": "serverless deploy --stage prod --aws-profile serverless_user_personal",
+    "remove:prod": "serverless remove --stage prod --aws-profile serverless_user_personal"
+  },
+  "dependencies": {}
+}
